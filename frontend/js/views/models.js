@@ -1,7 +1,7 @@
 // Liste des modèles (grille de vignettes), filtres, et fiche modèle (création / modification)
 import { api } from '../api.js';
 import { toast, openDialog, confirmDialog } from '../ui.js';
-import { STATUS, STATUS_KEYS, SOURCE, SOURCE_KEYS, escapeHtml, fullPath, copyText, fold } from '../format.js';
+import { STATUS, STATUS_KEYS, SOURCE, SOURCE_KEYS, escapeHtml, fullPath, copyText, fold, formatSize, formatDate } from '../format.js';
 import { photoUrl, mountPhotoPicker } from '../photo.js';
 import { colorAttr, themeChipsHtml, mountThemeEditor, sameTheme } from '../themes.js';
 
@@ -292,6 +292,38 @@ export async function renderModels(el, openId) {
 
 /* ── Fiche modèle ───────────────────────────────────────────── */
 
+// Liste en lecture seule des fichiers du dossier d'un modèle (bloc « Fichiers » de la fiche)
+const FILES_MSG = {
+  unavailable: 'Bibliothèque indisponible : le SSD est-il branché et monté sur le Pi ?',
+  missing: 'Dossier introuvable dans la bibliothèque. Vérifiez son nom (le code M… doit être le même).',
+  invalid: 'Chemin de dossier invalide : il doit rester dans la bibliothèque.',
+};
+async function mountFiles(box, modelId) {
+  if (!box) return;
+  const draw = async () => {
+    let r;
+    try { r = await api.get(`library/models/${modelId}/files`); } catch (_) { return; }
+    if (!box.isConnected) return;
+    if (r.state === 'unconfigured' || r.state === 'nofolder') { box.hidden = true; return; }
+    box.hidden = false;
+    if (r.state !== 'ok') {
+      box.innerHTML = `<small class="mf-warn">${escapeHtml(FILES_MSG[r.state] || 'Fichiers illisibles.')}</small>`;
+      return;
+    }
+    box.innerHTML = r.count
+      ? `<div class="mf-files-head"><span>Fichiers du dossier</span>
+           <span class="muted">${r.count} fichier${r.count > 1 ? 's' : ''} · ${formatSize(r.total_size)}
+           <button type="button" class="link-btn" data-refresh-files>Actualiser</button></span></div>
+         <ul class="mf-files-list">${r.files.map(f => `<li><span class="mf-fname">${escapeHtml(f.path)}</span>
+           <span class="mf-fmeta">${formatSize(f.size)} · ${formatDate(f.mtime)}</span></li>`).join('')}</ul>
+         ${r.truncated ? `<small class="muted">Les ${r.files.length} premiers fichiers sont affichés.</small>` : ''}`
+      : `<div class="mf-files-head"><span>Fichiers du dossier</span>
+           <span class="muted">dossier vide <button type="button" class="link-btn" data-refresh-files>Actualiser</button></span></div>`;
+    box.querySelector('[data-refresh-files]').addEventListener('click', draw);
+  };
+  await draw();
+}
+
 function openModelDialog({ model, known, settings, onSaved }) {
   let current = model;            // devient le modèle créé après un premier enregistrement (évite un doublon si l'image échoue)
   let picker = null, editor = null, dlg = null;
@@ -343,6 +375,7 @@ function openModelDialog({ model, known, settings, onSaved }) {
             <small class="mf-path"><span data-path></span> <button type="button" class="link-btn" data-copy-path>Copier le chemin</button>
               ${model ? '<button type="button" class="link-btn" data-suggest-folder title="Remplace le dossier par « code - nom » (à renommer ensuite dans le Finder)">Nom conseillé</button>' : ''}</small>
           </div>
+          ${model ? '<div class="mf-files" data-files hidden></div>' : ''}
           <div class="project-themes" data-themes></div>
           <label class="field"><span>Remarques</span><textarea name="notes" rows="3" maxlength="5000"></textarea></label>
           ${model ? `<div class="mf-projects" data-projects hidden>
@@ -412,6 +445,9 @@ function openModelDialog({ model, known, settings, onSaved }) {
           showPath();
         });
       }
+
+      // Fichiers du dossier (lecture seule, lus par le Pi dans la bibliothèque) ; rien ne s'affiche si la bibliothèque n'est pas réglée
+      if (model) mountFiles(body.querySelector('[data-files]'), model.id);
 
       // Projets PrepFlow liés à ce modèle (lecture seule ; facultatif : rien ne s'affiche si PrepFlow ne répond pas)
       if (model) {

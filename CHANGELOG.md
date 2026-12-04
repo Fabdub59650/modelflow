@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.6.0 — 04/12/2026
+
+- **Fichiers du dossier** : la fiche d'un modèle affiche la liste des fichiers présents dans son dossier de la bibliothèque (nom, taille, date, total), avec un bouton « Actualiser ». Lecture seule : ModelFlow ne crée, ne modifie et ne supprime aucun fichier. Les fichiers cachés (`.DS_Store`, `._…`, `Thumbs.db`) et les liens symboliques sont ignorés ; 4 niveaux de sous-dossiers et 300 fichiers au plus.
+- **Dossier de la bibliothèque sur le Pi** (Paramètres › Général) : chemin du disque côté Pi (par exemple `/mnt/bibliotheque`, le SSD). Vide = fonction désactivée, le reste de l'application ne change pas. Si le disque est débranché, la fiche l'indique sans erreur.
+- **Contrôler la bibliothèque** : liste les modèles dont le dossier est introuvable et les dossiers du disque qui ne correspondent à aucun modèle. Aucune modification.
+- Nouvelle procédure `docs/BIBLIOTHEQUE-SSD.md` (SSD, partage Samba `Bibliotheque3D`, sauvegarde NAS) et script `scripts/backup-bibliotheque.sh` (copie de nuit, historique des fichiers modifiés ou supprimés pendant 60 jours).
+- Aucun changement de base de données.
+
 ## v1.5.0 — 23/11/2026
 
 - **Mode liste** en plus des vignettes : un bouton Vignettes / Liste à côté du tri (choix mémorisé). Une ligne par modèle : favori, miniature, code, nom, statut, pièces, dimensions, note, thèmes, source et icônes lien / copier le chemin. Un clic sur la ligne ouvre la fiche. La recherche, les filtres et le tri sont communs aux deux modes. Sur téléphone, les colonnes secondaires sont masquées.

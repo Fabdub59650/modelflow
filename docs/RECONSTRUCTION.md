@@ -30,3 +30,7 @@ sudo systemctl restart modelflow
 - `https://filaflow.local/modelflow/` affiche la liste des modèles avec leurs images.
 - Paramètres › Général : la racine de stockage est la bonne (elle est dans la base, donc restaurée).
 - `sudo journalctl -u modelflow -n 30` : pas d'erreur.
+
+## 5. Bibliothèque sur SSD (si utilisée)
+
+Les fichiers des modèles ne sont pas dans la base ni dans la sauvegarde de ModelFlow : ils sont sur le SSD (`/mnt/bibliotheque`), sauvegardés par `scripts/backup-bibliotheque.sh` vers le NAS. Pour reconstruire : voir `docs/BIBLIOTHEQUE-SSD.md` (montage du SSD, Samba, sauvegarde), puis renseigner « Dossier de la bibliothèque sur le Pi » dans Paramètres.

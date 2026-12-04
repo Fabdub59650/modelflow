@@ -29,6 +29,7 @@ app.use('/api/models',   require('./routes/photos'));
 app.use('/api/models',   require('./routes/models'));
 app.use('/api/themes',   require('./routes/themes').router);
 app.use('/api/settings', require('./routes/settings'));
+app.use('/api/library',  require('./routes/library'));
 app.use('/api/updater',  require('./routes/updater'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Route API inconnue : ' + req.originalUrl }));

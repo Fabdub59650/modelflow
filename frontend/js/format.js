@@ -30,6 +30,16 @@ export function fullPath(root, folder) {
   return r ? `${r}/${f}` : f;
 }
 
+/** Taille de fichier lisible (Ko, Mo, Go), séparateur décimal français */
+export function formatSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} o`;
+  const units = ['Ko', 'Mo', 'Go', 'To'];
+  let v = n / 1024, i = 0;
+  while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+  return `${v.toLocaleString('fr-FR', { maximumFractionDigits: v < 10 ? 1 : 0 })} ${units[i]}`;
+}
+
 /** Copie dans le presse-papiers (navigateur sécurisé, sinon solution de repli) */
 export async function copyText(text) {
   try {

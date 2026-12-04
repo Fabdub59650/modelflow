@@ -39,6 +39,14 @@ export async function renderSettings(el) {
         <label class="field is-wide"><span>Racine de stockage</span>
           <input type="text" id="storage-root" maxlength="300" placeholder="/Volumes/Datas/Impressions 3D/B - Bibliothèque" value="${escapeHtml(s.storage_root ?? '')}" autocomplete="off"></label>
       </div>
+      <div class="settings-row">
+        <label class="field is-wide"><span>Dossier de la bibliothèque sur le Pi</span>
+          <input type="text" id="library-dir" maxlength="300" placeholder="/mnt/bibliotheque" value="${escapeHtml(s.library_dir ?? '')}" autocomplete="off"></label>
+      </div>
+      <p class="panel-sub" style="margin-top:8px">Facultatif. C'est le même dossier que la racine ci-dessus, vu depuis le Pi (SSD monté). ModelFlow y lit, sans jamais rien écrire,
+        la liste des fichiers de chaque fiche. <span id="library-state"></span></p>
+      <div class="settings-row"><button type="button" class="btn btn-sm" id="library-check">Contrôler la bibliothèque</button></div>
+      <div id="library-report" class="library-report" hidden></div>
       <p class="panel-sub" style="margin-top:8px">Un navigateur ne peut pas ouvrir un dossier de votre ordinateur : le bouton « Copier le chemin » d'une fiche
         copie le chemin complet, à coller dans le Finder avec <strong>⌘⇧G</strong> (Aller au dossier).</p>
     </section>
@@ -116,6 +124,48 @@ export async function renderSettings(el) {
       toast('Réglage enregistré');
     } catch (e) { toast(e.message, 'error'); rootInput.value = s.storage_root ?? ''; }
   });
+
+  // Bibliothèque sur le Pi : réglage, état, contrôle de cohérence
+  const libInput = el.querySelector('#library-dir');
+  const libState = el.querySelector('#library-state');
+  const libBtn = el.querySelector('#library-check');
+  const libReport = el.querySelector('#library-report');
+  const STATE_TEXT = { unconfigured: '', unavailable: '⚠ Dossier introuvable ou illisible : le SSD est-il monté ?', ok: '✓ Bibliothèque lisible.' };
+  const refreshLibState = async () => {
+    try {
+      const st = await api.get('library/status');
+      libState.textContent = STATE_TEXT[st.state] || '';
+      libState.className = st.state === 'unavailable' ? 'mf-warn' : '';
+      libBtn.disabled = st.state !== 'ok';
+    } catch (_) { libBtn.disabled = true; }
+  };
+  libInput.addEventListener('change', async () => {
+    try {
+      const saved = await api.put('settings', { library_dir: libInput.value });
+      s.library_dir = saved.library_dir;
+      libInput.value = saved.library_dir;
+      libReport.hidden = true;
+      toast('Réglage enregistré');
+    } catch (e) { toast(e.message, 'error'); libInput.value = s.library_dir ?? ''; }
+    refreshLibState();
+  });
+  libBtn.addEventListener('click', async () => {
+    libBtn.disabled = true;
+    try {
+      const r = await api.get('library/check');
+      const list = (title, items, line) => items.length
+        ? `<h3>${title} (${items.length})</h3><ul>${items.map(line).join('')}</ul>` : '';
+      libReport.innerHTML = `<p>${r.models} modèle${r.models > 1 ? 's' : ''} · ${r.folders} dossier${r.folders > 1 ? 's' : ''} dans la bibliothèque.</p>`
+        + list('Modèles dont le dossier est absent', r.models_without_folder,
+            m => `<li><span class="mf-pcode">${escapeHtml(m.code)}</span> ${escapeHtml(m.name)} <span class="muted">— ${escapeHtml(m.reason)}${m.folder ? ' : ' + escapeHtml(m.folder) : ''}</span></li>`)
+        + list('Dossiers qu\'aucun modèle n\'utilise', r.folders_without_model,
+            d => `<li>${escapeHtml(d.folder)} ${d.code ? `<span class="muted">— code ${escapeHtml(d.code)} ${d.code_known ? 'connu, mais le dossier de la fiche porte un autre nom' : 'sans fiche'}</span>` : '<span class="muted">— sans code M…</span>'}</li>`)
+        + (r.models_without_folder.length || r.folders_without_model.length ? '' : '<p>✓ Tout est cohérent : chaque modèle a son dossier et chaque dossier son modèle.</p>');
+      libReport.hidden = false;
+    } catch (e) { toast(e.message, 'error'); }
+    refreshLibState();
+  });
+  refreshLibState();
 
   // Rubriques : une seule affichée à la fois (mémorisée pour la session)
   const showSetTab = name => {

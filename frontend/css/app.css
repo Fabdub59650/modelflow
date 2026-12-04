@@ -501,3 +501,16 @@ textarea { width: 100%; padding: 8px 10px; resize: vertical; line-height: 1.5; }
 .mf-stars button.is-on { color: #FFC83D; }
 .mf-stars button:hover { color: #FFC83D; }
 .mcard-pieces, .mcard-rating { color: var(--text2); }
+
+/* ── Bibliothèque de fichiers (1.6.0) ── */
+.mf-files { font-size: 13px; }
+.mf-files-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; color: var(--text3); font-size: 12px; }
+.mf-files-head .link-btn { margin-left: 8px; }
+.mf-files-list { list-style: none; margin: 0 0 4px; padding: 6px 10px; max-height: 170px; overflow-y: auto; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--bg3, transparent); display: flex; flex-direction: column; gap: 3px; }
+.mf-files-list li { display: flex; justify-content: space-between; gap: 12px; }
+.mf-fname { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12px; }
+.mf-fmeta { color: var(--text3); font-size: 12px; white-space: nowrap; }
+.library-report { max-width: 720px; margin-top: 10px; padding: 10px 14px; border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 13px; }
+.library-report[hidden] { display: none; }
+.library-report h3 { margin: 12px 0 4px; font-size: 13px; }
+.library-report ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }

@@ -16,8 +16,16 @@ const EDITABLE = {
     if (t.length > 300 || /[\r\n\t]/.test(t)) return null;
     return t;
   },
+  // Dossier de la bibliothèque sur le Pi (chemin absolu, ex. /mnt/bibliotheque) : lu par ModelFlow, en lecture seule.
+  // Vide = pas de liste de fichiers dans les fiches.
+  library_dir: v => {
+    const t = String(v ?? '').trim().replace(/\/+$/, '');
+    if (!t) return '';
+    if (t.length > 300 || /[\r\n\t\0]/.test(t) || !t.startsWith('/') || t.split('/').includes('..')) return null;
+    return t;
+  },
 };
-const DEFAULTS = { color_mode: '', dark_from: '20', dark_to: '7', storage_root: '' };
+const DEFAULTS = { color_mode: '', dark_from: '20', dark_to: '7', storage_root: '', library_dir: '' };
 
 async function readSettings() {
   const [rows] = await db.query(
