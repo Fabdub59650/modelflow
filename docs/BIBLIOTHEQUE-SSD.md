@@ -86,7 +86,7 @@ sudo /usr/local/sbin/backup-bibliotheque.sh      # premier passage
 
 Le journal est dans `/var/log/backup-bibliotheque.log`. Le script refuse de tourner si le SSD n'est pas monté ou est vide, ou si le NAS ne se monte pas (il ne peut donc pas vider la sauvegarde si le disque a disparu).
 
-Restaurer un fichier : le dernier état est dans `/mnt/nas-bibliotheque/Bibliotheque3D/courant/`, les anciennes versions dans `…/historique/<date>/`.
+Restaurer un fichier : sur le NAS, le dernier état est dans `Bibliotheque3D/courant/` et les anciennes versions dans `Bibliotheque3D/historique/<date>/`.
 
 ## 6. Hors périmètre de cette version
 
