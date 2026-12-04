@@ -71,23 +71,20 @@ Le bouton « Contrôler la bibliothèque » liste les modèles dont le dossier e
 
 Principe : copie de nuit (rsync) vers le NAS. Un fichier modifié ou supprimé n'est pas perdu : son ancienne version est rangée dans `historique/AAAA-MM-JJ/` pendant 60 jours, puis purgée. Ce n'est pas un miroir strict.
 
-Prévoir au moins 1,5 To libres sur le NAS. La première copie est longue (lancer à la main, dans `tmux` ou `screen`).
+Prévoir au moins 1,5 To libres sur le NAS. Le script réutilise les réglages NAS déjà saisis dans FilaFlow (IP, partage, compte, mot de passe) : rien à ressaisir, aucun mot de passe recopié. Il monte le NAS le temps de la copie puis le démonte, et range tout dans un dossier `Bibliotheque3D` à la racine du partage (à côté du dossier de sauvegarde de FilaFlow, sans y toucher). Prérequis : la sauvegarde NAS de FilaFlow fonctionne (bouton de test dans ses Paramètres).
+
+La première copie est longue : la lancer dans `tmux`.
 
 ```bash
-# Montage du NAS (adapter serveur, partage, identifiants)
-sudo mkdir -p /mnt/nas-bibliotheque
-sudo install -m 600 /dev/null /root/.nas-bibliotheque.cred
-printf 'username=<compte NAS>\npassword=<mot de passe>\n' | sudo tee /root/.nas-bibliotheque.cred >/dev/null
-echo '//<ip-nas>/<partage>  /mnt/nas-bibliotheque  cifs  credentials=/root/.nas-bibliotheque.cred,uid=0,gid=0,file_mode=0660,dir_mode=0770,vers=3.0,nofail,_netdev  0  0' | sudo tee -a /etc/fstab
-sudo systemctl daemon-reload && sudo mount -a
-
-# Script
+sudo apt install -y rsync cifs-utils tmux
+cd ~/modelflow
 sudo install -m 755 scripts/backup-bibliotheque.sh /usr/local/sbin/backup-bibliotheque.sh
 echo '30 2 * * * root /usr/local/sbin/backup-bibliotheque.sh' | sudo tee /etc/cron.d/backup-bibliotheque
+tmux
 sudo /usr/local/sbin/backup-bibliotheque.sh      # premier passage
 ```
 
-Le journal est dans `/var/log/backup-bibliotheque.log`. Le script refuse de tourner si le SSD ou le NAS n'est pas monté (il ne peut donc pas vider la sauvegarde si le disque a disparu).
+Le journal est dans `/var/log/backup-bibliotheque.log`. Le script refuse de tourner si le SSD n'est pas monté ou est vide, ou si le NAS ne se monte pas (il ne peut donc pas vider la sauvegarde si le disque a disparu).
 
 Restaurer un fichier : le dernier état est dans `/mnt/nas-bibliotheque/Bibliotheque3D/courant/`, les anciennes versions dans `…/historique/<date>/`.
 

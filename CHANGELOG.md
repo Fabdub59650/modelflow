@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.1 — 04/12/2026
+
+- **Sauvegarde de la bibliothèque** : le script réutilise les réglages NAS de FilaFlow (IP, partage, compte, mot de passe) au lieu d'un fichier d'identifiants séparé ; le NAS est monté le temps de la copie puis démonté. Procédure `docs/BIBLIOTHEQUE-SSD.md` mise à jour. Aucun changement dans l'application ni dans la base.
+
 ## v1.6.0 — 04/12/2026
 
 - **Fichiers du dossier** : la fiche d'un modèle affiche la liste des fichiers présents dans son dossier de la bibliothèque (nom, taille, date, total), avec un bouton « Actualiser ». Lecture seule : ModelFlow ne crée, ne modifie et ne supprime aucun fichier. Les fichiers cachés (`.DS_Store`, `._…`, `Thumbs.db`) et les liens symboliques sont ignorés ; 4 niveaux de sous-dossiers et 300 fichiers au plus.
