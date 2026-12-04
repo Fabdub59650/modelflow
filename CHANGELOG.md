@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.2 — 04/12/2026
+
+- **Contrôle de la bibliothèque** : le dossier système `lost+found` (créé par le disque ext4 du SSD) et les dossiers techniques courants (`$RECYCLE.BIN`, `System Volume Information`, `@eaDir`, `#recycle`) ne sont plus signalés comme « dossier sans modèle ».
+
 ## v1.6.1 — 04/12/2026
 
 - **Sauvegarde de la bibliothèque** : le script réutilise les réglages NAS de FilaFlow (IP, partage, compte, mot de passe) au lieu d'un fichier d'identifiants séparé ; le NAS est monté le temps de la copie puis démonté. Procédure `docs/BIBLIOTHEQUE-SSD.md` mise à jour. Aucun changement dans l'application ni dans la base.

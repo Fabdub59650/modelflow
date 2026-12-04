@@ -14,7 +14,8 @@ const { readSettings } = require('./settings');
 
 const MAX_DEPTH = 4;        // sous-dossiers explorés dans un dossier de modèle
 const MAX_FILES = 300;      // fichiers renvoyés au plus (le total est tout de même annoncé)
-const HIDDEN = name => name.startsWith('.') || name === 'Thumbs.db' || name === 'desktop.ini';
+const SYSTEM_DIRS = new Set(['lost+found', '$RECYCLE.BIN', 'System Volume Information', '@eaDir', '#recycle']);
+const HIDDEN = name => name.startsWith('.') || name === 'Thumbs.db' || name === 'desktop.ini' || SYSTEM_DIRS.has(name);
 const nfc = s => String(s).normalize('NFC');   // un Mac écrit les accents en NFD, Linux en NFC
 
 const sendError = (res, e) => res.status(e.status || 500).json({ error: e.message });
